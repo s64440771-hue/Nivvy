@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffdbe7">
+<title>A Little World For You ❤️</title>
+<meta name="description" content="A little world made just for you.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="A Little World For You ❤️">
+<meta property="og:description" content="A little world made just for you.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%97%3C/text%3E%3C/svg%3E">
+<style>
+/* ============ 1. THEME ============ */
+:root{
+  --pink:#ffc2d6; --pink-deep:#d6457a; --lav:#dccdf7; --peach:#ffe0cc;
+  --rose:#b76e79; --ink:#5b3552; --soft:#86607c; --card:rgba(255,255,255,.82);
+  --serif:Georgia,"Noto Serif","Times New Roman",serif;
+  --hand:"Dancing Script","Segoe Script","Snell Roundhand","Savoye LET","Apple Chancery",cursive;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  min-height:100vh;min-height:100dvh;overflow-x:hidden;color:var(--ink);
+  font-family:var(--sans);font-size:17px;line-height:1.55;touch-action:manipulation;
+  background:#ffdbe7;display:flex;flex-direction:column;
+}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid #7a55c7;outline-offset:3px}
+
+/* ============ 2. BACKGROUND ============ */
+#sky{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
+  background:linear-gradient(160deg,#ffd6e5 0%,#e6dafb 45%,#fff4f8 70%,#ffe2cf 100%)}
+#sky::before{content:"";position:absolute;inset:-30%;
+  background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.75),transparent 28%),
+             radial-gradient(circle at 72% 65%,rgba(214,190,255,.55),transparent 30%);
+  animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(8%,6%,0)}}
+.cloud{position:absolute;width:120px;height:36px;border-radius:40px;background:#fff;opacity:.7;left:-160px;
+  animation:cloud linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud::before{width:56px;height:56px;left:18px;top:-28px}
+.cloud::after{width:40px;height:40px;right:18px;top:-18px}
+@keyframes cloud{to{transform:translateX(calc(100vw + 320px))}}
+.star{position:absolute;color:#fff;text-shadow:0 0 8px #e8a0bd;animation:twinkle 3s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
+.floater{position:absolute;bottom:-40px;opacity:0;animation:rise linear infinite}
+@keyframes rise{0%{transform:translate(0,0) rotate(-12deg);opacity:0}10%{opacity:.5}
+  90%{opacity:.35}100%{transform:translate(30px,-112vh) rotate(18deg);opacity:0}}
+.flower{position:absolute;bottom:-6px;transform-origin:bottom center;animation:sway 5s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+
+/* ============ 3. TOP BAR ============ */
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;max-width:640px;
+  margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 14px 6px;position:relative;z-index:5}
+#progress{display:flex;flex-direction:column;gap:2px}
+#dots{display:flex;gap:6px;list-style:none;font-size:20px;line-height:1}
+#dots li{color:#fff;text-shadow:0 0 2px var(--rose);transition:color .4s,transform .4s}
+#dots li.done{color:var(--rose)}
+#dots li.now{color:var(--pink-deep);transform:scale(1.3)}
+#stageLabel{font-size:12px;color:var(--soft);letter-spacing:.04em}
+#musicBtn{min-height:44px;padding:0 14px;border-radius:30px;background:var(--card);font-size:14px;font-weight:600;
+  box-shadow:0 4px 14px rgba(183,110,121,.22);white-space:nowrap}
+#volBox{position:absolute;right:14px;top:100%;display:flex;align-items:center;gap:8px;padding:4px 14px;
+  border-radius:20px;background:#fff;box-shadow:0 8px 22px rgba(183,110,121,.28);font-size:13px}
+#volume{width:130px;height:40px;accent-color:var(--pink-deep)}
+#volBtn{width:44px;height:44px;border-radius:50%;background:var(--card);margin-left:auto;font-size:18px;
+  box-shadow:0 4px 14px rgba(183,110,121,.22)}
+
+/* ============ 4. STAGES AND SHARED PARTS ============ */
+main{flex:1;width:100%;max-width:640px;margin:0 auto;padding:10px 16px 24px;display:flex;flex-direction:column;justify-content:center}
+.stage{display:none;text-align:center}
+.stage.active{display:block;animation:stageIn .7s ease both}
+.stage.leaving{animation:stageOut .35s ease forwards;pointer-events:none}
+@keyframes stageIn{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes stageOut{to{opacity:0;transform:translateY(-18px)}}
+h1,h2{font-family:var(--serif);font-weight:400;line-height:1.3;outline:none}
+h1{font-size:clamp(28px,8.5vw,42px)}
+h2{font-size:clamp(24px,7vw,32px)}
+.name{font-family:var(--hand);font-style:italic;font-size:1.25em;color:var(--pink-deep);
+  text-shadow:0 0 14px #fff,0 0 4px #fff}
+.sub{color:var(--soft);margin-top:8px}
+.panel{background:var(--card);border:1px solid #fff;border-radius:26px;padding:20px;margin-top:18px;
+  box-shadow:0 10px 30px rgba(183,110,121,.2)}
+.btn{display:inline-block;min-height:52px;padding:12px 28px;margin-top:18px;border-radius:40px;color:#fff;font-weight:700;
+  background:linear-gradient(120deg,#c93a6e,#a5578a 55%,#8a5fb8);box-shadow:0 8px 20px rgba(201,58,110,.35);
+  transition:transform .2s,box-shadow .2s;animation:glow 2.4s ease-in-out infinite}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:scale(.95)}
+@keyframes glow{50%{box-shadow:0 8px 30px rgba(201,58,110,.65)}}
+.pop{animation:pop .55s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+
+/* ============ 5. ENVELOPE ============ */
+.envelope{position:relative;display:block;width:min(270px,78vw);aspect-ratio:3/2;margin:64px auto 12px;
+  perspective:700px;animation:bob 3.2s ease-in-out infinite;filter:drop-shadow(0 14px 18px rgba(183,110,121,.35))}
+@keyframes bob{50%{transform:translateY(-9px)}}
+.envelope span{position:absolute;display:block}
+.env-back{inset:0;background:#e9a9bd;border-radius:14px}
+.env-paper{left:8%;right:8%;top:10%;height:80%;background:#fffaf6;border-radius:8px;z-index:1;
+  font-family:var(--hand);font-size:22px;color:var(--pink-deep);padding-top:12px;text-align:center;
+  transition:transform .8s .5s ease}
+.env-front{inset:0;z-index:2;border-radius:14px;background:linear-gradient(150deg,#ffd0de,#ffbdd0);
+  clip-path:polygon(0 0,50% 54%,100% 0,100% 100%,0 100%)}
+.env-flap{left:0;right:0;top:0;height:60%;z-index:3;transform-origin:top;background:linear-gradient(#f8a9c2,#ffc9d9);
+  clip-path:polygon(0 0,100% 0,50% 100%);transition:transform .6s ease,z-index 0s .3s}
+.env-seal{left:50%;top:56%;z-index:4;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#e8a5a0,#b76e79);color:#fff;font-size:25px;line-height:52px;
+  text-align:center;box-shadow:0 0 18px #fff;transition:opacity .3s,transform .3s}
+.open{animation:none}
+.open .env-flap{transform:rotateX(180deg);z-index:0}
+.open .env-paper{transform:translateY(-48%)}
+.open .env-seal{opacity:0;transform:scale(1.8)}
+.hint{font-size:14px;color:var(--soft);animation:blink 2.4s infinite}
+@keyframes blink{50%{opacity:.45}}
+
+/* ============ 6. HEART GAME ============ */
+#counter,#cardCounter{font-weight:700;margin-top:10px;color:var(--pink-deep)}
+#field{position:relative;height:clamp(250px,42vh,330px);margin-top:12px;border-radius:26px;border:2px dashed #fff;
+  background:rgba(255,255,255,.35)}
+.heart{position:absolute;width:74px;height:74px;margin:-37px 0 0 -37px;animation:bob 2.8s ease-in-out infinite}
+.heart svg{width:100%;height:100%;fill:#ef6f9a;filter:drop-shadow(0 0 9px #fff)}
+.heart:active svg{transform:scale(.88)}
+.heart.big{width:100px;height:100px;margin:-50px 0 0 -50px}
+.heart.big svg{fill:#c93a6e}
+.heart.asleep svg{opacity:.45}
+.heart.got{animation:got .6s ease forwards;pointer-events:none}
+@keyframes got{35%{transform:scale(1.55) rotate(12deg)}100%{transform:scale(0) rotate(-30deg);opacity:0}}
+#heartMsg{min-height:96px;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:18px}
+
+/* ============ 7. QUESTION ============ */
+.option{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin-top:12px;padding:12px 16px;text-align:left;
+  border-radius:20px;background:var(--card);border:2px solid #fff;box-shadow:0 6px 18px rgba(183,110,121,.18);transition:transform .2s}
+.option:hover{transform:translateY(-2px)}
+.option:active{transform:scale(.97)}
+.option b{flex:none;width:34px;height:34px;border-radius:50%;background:var(--lav);display:grid;place-items:center}
+.option[aria-pressed="true"]{border-color:var(--pink-deep);background:#ffeaf2}
+.big-emoji{font-size:54px;animation:bob 3s ease-in-out infinite}
+
+/* ============ 8. MEMORY CARDS ============ */
+#cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.card{height:190px;perspective:800px;transform:rotate(var(--tilt))}
+.card:last-child{grid-column:1/-1;width:calc(50% - 7px);min-width:180px;justify-self:center}
+.card-in{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s}
+.card.flipped .card-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  padding:24px 10px 12px;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  box-shadow:0 8px 20px rgba(183,110,121,.25);border:5px solid #fff}
+.face::before{content:"";position:absolute;top:-12px;width:64px;height:20px;background:rgba(183,110,121,.35);transform:rotate(-4deg)}
+.face .icon{display:block;font-size:44px;line-height:1.1}
+.face small{display:block;font-size:13px;color:var(--soft)}
+.front{background:var(--bg)}
+.back{background:#fffdfb;transform:rotateY(180deg);font-family:var(--serif);font-size:15px;line-height:1.45}
+.back .deco{display:block;font-size:14px;color:var(--rose);letter-spacing:6px}
+
+/* ============ 9. FINAL LETTER ============ */
+#bigEnvelope{margin-top:90px;filter:drop-shadow(0 0 26px #fff) drop-shadow(0 0 30px #ff8fb4)}
+#letterWrap{position:relative}
+#letter{position:relative;text-align:left;margin-top:8px;padding:30px 22px;border-radius:14px;
+  background:linear-gradient(#fffdf8,#fff6ee);border:1px solid #edc9bd;outline:6px solid #fff;
+  box-shadow:0 0 40px rgba(255,143,180,.55);animation:unfold 1.1s ease both;transform-origin:top}
+@keyframes unfold{from{opacity:0;transform:perspective(800px) rotateX(-55deg) scale(.9)}to{opacity:1;transform:none}}
+#letter h2{font-family:var(--hand);color:var(--pink-deep);text-align:center;margin-bottom:18px;font-size:clamp(27px,8vw,36px)}
+#letter p{font-family:var(--hand);font-size:clamp(20px,5.6vw,23px);line-height:1.7;margin-bottom:16px;
+  opacity:0;animation:fadeUp .9s ease forwards}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+#letter .sign{text-align:right;margin-bottom:0}
+.orbit{position:absolute;font-size:20px;pointer-events:none;animation:bob 3s ease-in-out infinite}
+.made{margin-top:24px;font-family:var(--serif);font-style:italic}
+.from{font-family:var(--hand);font-size:30px;color:var(--pink-deep)}
+
+/* ============ 10. OVERLAYS ============ */
+footer{text-align:center;font-size:13px;color:var(--soft);padding:8px 12px calc(96px + env(safe-area-inset-bottom));position:relative}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:420px;margin:auto;z-index:20;
+  padding:12px 18px;border-radius:30px;background:#fff;text-align:center;font-size:15px;pointer-events:none;
+  box-shadow:0 8px 26px rgba(91,53,82,.25);opacity:0;transform:translateY(20px);transition:.45s}
+#toast.show{opacity:1;transform:none}
+.bit{position:fixed;z-index:30;pointer-events:none;animation:fly var(--t) ease-out forwards}
+@keyframes fly{from{transform:translate(0,0) scale(.4);opacity:1}
+  to{transform:translate(var(--x),var(--y)) scale(1.2) rotate(var(--r));opacity:0}}
+#loader{position:fixed;inset:0;z-index:50;overflow:hidden;width:100%;text-align:center;color:#fff;
+  background:radial-gradient(circle at 50% 40%,#8a4a86,#46245a 55%,#261339);transition:opacity 1s,visibility 1s,transform 1s}
+#loader.gone{opacity:0;visibility:hidden;transform:scale(1.25)}
+#introHeart{position:absolute;left:50%;top:38%;width:0;height:0;animation:beat 1.3s 3s ease-in-out infinite}
+#introHeart span{position:absolute;margin:-10px;width:20px;line-height:20px;font-size:var(--s);opacity:0;
+  filter:drop-shadow(0 0 6px #ff9cc4);transform:translate(var(--x),var(--y));
+  animation:gather 1.8s var(--d) cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes gather{from{opacity:0;transform:translate(var(--fx),var(--fy)) scale(.2) rotate(220deg)}
+  to{opacity:1;transform:translate(var(--x),var(--y)) scale(1) rotate(0)}}
+#loader .introName{position:absolute;left:0;right:0;top:38%;margin-top:-38px;font-family:var(--hand);font-style:italic;font-size:48px;
+  line-height:64px;text-shadow:0 0 16px #ff8fbd;opacity:0;animation:nameIn 1.2s 2.4s ease forwards}
+@keyframes nameIn{from{opacity:0;transform:scale(.5);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+#loader .introText{position:absolute;left:20px;right:20px;top:calc(38% + 160px);font-family:var(--serif);font-size:20px;
+  opacity:0;animation:fadeUp 1s 3.2s ease forwards}
+#loader .introTap{position:absolute;left:0;right:0;bottom:9%;opacity:0;animation:fadeUp 1s 4s ease forwards}
+#loader .introTap b{display:inline-block;padding:13px 30px;border-radius:40px;border:2px solid #ffc2d6;
+  background:rgba(255,255,255,.14);animation:glow 2.4s infinite}
+@keyframes beat{15%{transform:scale(1.09)}30%{transform:scale(1)}45%{transform:scale(1.06)}60%{transform:scale(1)}}
+
+/* Phone held sideways: keep the opening text clear of the button */
+@media (max-height:560px){
+  #loader .introText{top:auto;bottom:calc(5% + 62px);font-size:16px}
+  #loader .introTap{bottom:5%}
+}
+
+/* Calm version for people who turn on "reduce motion" */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
+    animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important}
+  .floater,.cloud,.bit{display:none}
+  .star,.hint{opacity:.8}
+}
+</style>
+</head>
+<body>
+
+<noscript><p style="padding:24px;text-align:center">This little world needs JavaScript. Please open this file in Chrome or another web browser. ❤️</p></noscript>
+
+<button type="button" id="loader" aria-label="A little world for Nivvy. Tap to begin">
+  <span id="introHeart" aria-hidden="true"></span>
+  <span class="introName">Nivvy</span>
+  <span class="introText">A little world is waking up, just for you...</span>
+  <span class="introTap"><b>Tap to begin 💗</b></span>
+</button>
+
+<div id="sky" aria-hidden="true"></div>
+
+<header>
+  <div id="progress">
+    <ol id="dots" aria-hidden="true"><li>♥</li><li>♥</li><li>♥</li><li>♥</li><li>♥</li></ol>
+    <span id="stageLabel" aria-live="polite">Stage 1 of 5</span>
+  </div>
+  <button id="volBtn" type="button" aria-label="Show volume control" aria-expanded="false">🔊</button>
+  <button id="musicBtn" type="button" aria-pressed="true">🎵 Music: ON</button>
+  <div id="volBox" hidden>
+    <label for="volume">Volume</label>
+    <input id="volume" type="range" min="0" max="100" value="60">
+  </div>
+</header>
+
+<main>
+  <!-- STAGE 1: A little letter -->
+  <section class="stage active" id="s1">
+    <h1 tabindex="-1">Hey <span class="name">Nivvy</span>... ❤️</h1>
+    <p class="sub">Someone made a little world just for you.</p>
+    <p class="sub">Are you ready to discover something special?</p>
+    <button type="button" class="envelope" id="envelope" aria-label="Open the envelope">
+      <span class="env-back"></span>
+      <span class="env-paper">for you ♡</span>
+      <span class="env-front"></span>
+      <span class="env-flap"></span>
+      <span class="env-seal">♥</span>
+    </button>
+    <p class="hint" id="envHint">Tap the envelope 💌</p>
+    <div class="panel" id="intro" hidden>
+      <p>Hi Nivvy 🌸 I wanted to give you something that can't be bought: a tiny world where every corner was made with you in mind. Take your time, tap everything, and smile as much as you like.</p>
+      <button type="button" class="btn" id="enterBtn">Enter My Little World ❤️</button>
+    </div>
+  </section>
+
+  <!-- STAGE 2: Collect hearts -->
+  <section class="stage" id="s2">
+    <h2 tabindex="-1">Collect My Hearts 💕</h2>
+    <p class="sub">Collect 5 little hearts to unlock something special!</p>
+    <p id="counter" aria-live="polite">Hearts: 0 / 5</p>
+    <div id="field"></div>
+    <div class="panel" id="heartMsg" aria-live="polite">Tap a heart, Nivvy. Save the biggest one for last.</div>
+    <div id="heartDone" hidden>
+      <h2 class="pop">You collected all my hearts! 🎉</h2>
+      <button type="button" class="btn" id="toQuestion">Open the next surprise ✨</button>
+    </div>
+  </section>
+
+  <!-- STAGE 3: A little question -->
+  <section class="stage" id="s3">
+    <div class="big-emoji" aria-hidden="true">🥹</div>
+    <h2 tabindex="-1"><span class="name">Nivvy</span>, do you know how special you are to me?</h2>
+    <div id="options">
+      <button type="button" class="option" aria-pressed="false" data-i="0"><b>A</b>Maybe a little?</button>
+      <button type="button" class="option" aria-pressed="false" data-i="1"><b>B</b>Not really.</button>
+      <button type="button" class="option" aria-pressed="false" data-i="2"><b>C</b>More than words can explain?</button>
+    </div>
+    <div class="panel" id="reply" aria-live="polite" hidden></div>
+    <div id="after" hidden>
+      <p class="made">Okay... one more little surprise is waiting for you.</p>
+      <button type="button" class="btn" id="toMemories">Continue 💕</button>
+    </div>
+  </section>
+
+  <!-- STAGE 4: Memories -->
+  <section class="stage" id="s4">
+    <h2 tabindex="-1">Our Little Memories 📸</h2>
+    <p class="sub">Tap each card to see what's inside.</p>
+    <p id="cardCounter" aria-live="polite">Opened: 0 / 5</p>
+    <div id="cards"></div>
+    <div id="cardsDone" hidden>
+      <p class="panel pop">Every little thing deserves to be remembered. ❤️</p>
+      <button type="button" class="btn" id="toLetter">Read My Letter 💌</button>
+    </div>
+  </section>
+
+  <!-- STAGE 5: The letter -->
+  <section class="stage" id="s5">
+    <div id="sealed">
+      <h2 tabindex="-1">My Letter To You ❤️</h2>
+      <button type="button" class="envelope" id="bigEnvelope" aria-label="Open your letter">
+        <span class="env-back"></span>
+        <span class="env-paper">Nivvy ♡</span>
+        <span class="env-front"></span>
+        <span class="env-flap"></span>
+        <span class="env-seal">♥</span>
+      </button>
+      <p class="hint">Tap to open your letter ✨</p>
+    </div>
+    <div id="letterWrap" hidden>
+      <article id="letter">
+        <h2 tabindex="-1">To My Special Nivvy ❤️</h2>
+        <p>Dear Nivvy,</p>
+        <p>I don't know if words can ever fully explain how much you mean to me.</p>
+        <p>But I wanted to create something special just for you, something that could remind you how much I appreciate you.</p>
+        <p>You have a special place in my thoughts, and even the smallest moments connected to you can make my day brighter.</p>
+        <p>I love your little ways, your smile, your personality, and all those tiny things that make you who you are.</p>
+        <p>I don't need everything to be perfect. I just hope we can keep sharing beautiful moments, making memories and bringing smiles to each other's days.</p>
+        <p>Thank you for being you, Nivvy.</p>
+        <p class="sign">With lots of love,</p>
+        <p class="sign">Yours,<br>Adish ❤️</p>
+      </article>
+      <p class="made">Made with love, especially for you.</p>
+      <p class="from">From Adish ❤️</p>
+      <button type="button" class="btn" id="replayBtn">Replay Our Little World</button>
+    </div>
+  </section>
+</main>
+
+<footer>A little world created by Adish ❤️</footer>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ============ HELPERS ============ */
+const $ = id => document.getElementById(id);
+const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const rand = (a, b) => a + Math.random() * (b - a);
+const HEART_SVG = '<svg viewBox="0 0 32 30" aria-hidden="true"><path d="M16 29C6 21 1 16 1 9.500C1 4.500 4.800 1 9 1c3 0 5.500 1.700 7 4.200C17.500 2.700 20 1 23 1c4.200 0 8 3.500 8 8.500C31 16 26 21 16 29z"/></svg>';
+
+/* Delayed actions are tracked so replay can cancel them all */
+let timers = [];
+function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
+function clearLater(){ timers.forEach(clearTimeout); timers = []; }
+
+function el(tag, cls, parent, text){
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text) n.textContent = text;
+  if (parent) parent.appendChild(n);
+  return n;
+}
+
+/* Show a hidden block and gently bring it into view */
+function reveal(node){
+  node.hidden = false;
+  later(() => node.scrollIntoView({behavior: calm ? "auto" : "smooth", block: "nearest"}), 80);
+}
+
+/* ============ BACKGROUND DECORATIONS ============ */
+(function buildSky(){
+  const sky = $("sky");
+  [[8, 46, 0], [26, 62, -30], [68, 54, -12]].forEach(([top, dur, delay]) => {
+    const c = el("div", "cloud", sky);
+    c.style.cssText = `top:${top}%;animation-duration:${dur}s;animation-delay:${delay}s`;
+  });
+  for (let i = 0; i < 24; i++){
+    const s = el("span", "star", sky, "✦");
+    s.style.cssText = `left:${rand(2,96)}%;top:${rand(3,95)}%;font-size:${rand(9,18)}px;animation-delay:${rand(0,3)}s`;
+  }
+  for (let i = 0; i < 10; i++){
+    const h = el("span", "floater", sky, i % 3 ? "💗" : "🤍");
+    h.style.cssText = `left:${rand(0,94)}%;font-size:${rand(12,24)}px;animation-duration:${rand(12,22)}s;animation-delay:${rand(0,14)}s`;
+  }
+  [["🌸","left:2%",40], ["🌷","left:14%",30], ["🌼","right:13%",28], ["🌺","right:2%",40]].forEach(([f, pos, size], i) => {
+    const n = el("span", "flower", sky, f);
+    n.style.cssText = `${pos};font-size:${size}px;animation-delay:${-i}s`;
+  });
+})();
+
+/* ============ AUDIO (original music made with Web Audio) ============ */
+const Sound = (function(){
+  const AC = window.AudioContext || window.webkitAudioContext;
+  let ctx = null, master = null, loop = null, step = 0, nextTime = 0;
+  let on = true, volume = 0.6;
+
+  /* Chords: C, Am, F, G. Each bar has 8 soft melody steps (0 = rest) */
+  const chords = [[48,55,64], [45,52,60], [41,48,57], [43,50,59]];
+  const melody = [
+    76,0,79,0,84,0,79,0,  76,0,72,0,76,0,0,0,  77,0,81,0,84,0,81,0,  79,0,74,0,79,0,0,0,
+    72,0,76,0,79,0,76,0,  81,0,76,0,72,0,0,0,  69,0,72,0,77,0,76,0,  74,0,71,0,72,0,0,0
+  ];
+  const STEP = 0.36;
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+
+  function note(freq, start, length, peak, type){
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.type = type; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(peak, start + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
+    osc.connect(gain); gain.connect(master);
+    osc.start(start); osc.stop(start + length + 0.05);
+  }
+
+  function schedule(){
+    if (!ctx || ctx.state !== "running") return;
+    if (nextTime < ctx.currentTime) nextTime = ctx.currentTime + 0.05;
+    while (nextTime < ctx.currentTime + 0.3){
+      const chord = chords[Math.floor(step / 8) % 4];
+      if (step % 8 === 0) chord.forEach(m => note(hz(m), nextTime, STEP * 8.5, 0.07, "sine"));
+      if (step % 2 === 1) note(hz(chord[(step >> 1) % 3] + 12), nextTime, 0.8, 0.045, "sine");
+      const m = melody[step % melody.length];
+      if (m) note(hz(m), nextTime, 1.3, 0.11, "triangle");
+      nextTime += STEP;
+      step++;
+    }
+  }
+
+  const level = () => on ? volume : 0.0001;
+
+  return {
+    get on(){ return on; },
+    /* Must be called from a tap or key press (browser autoplay rule) */
+    start(){
+      if (!AC || !on) return;
+      try{
+        if (!ctx){
+          ctx = new AC();
+          master = ctx.createGain();
+          master.gain.value = level();
+          master.connect(ctx.destination);
+          loop = setInterval(schedule, 100);
+        }
+        if (ctx.state !== "running") ctx.resume().catch(() => {});
+      }catch(e){ ctx = null; /* no audio: the game carries on silently */ }
+    },
+    toggle(){
+      on = !on;
+      if (on) this.start();
+      if (master) master.gain.setTargetAtTime(level(), ctx.currentTime, 0.05);
+      return on;
+    },
+    setVolume(v){
+      volume = v;
+      if (master) master.gain.setTargetAtTime(level(), ctx.currentTime, 0.05);
+    },
+    chime(notes){
+      if (!ctx || !on) return;
+      notes.forEach((m, i) => note(hz(m), ctx.currentTime + i * 0.09, 0.6, 0.22, "sine"));
+    },
+    pause(hidden){
+      if (!ctx) return;
+      if (hidden) ctx.suspend().catch(() => {});
+      else if (on) ctx.resume().catch(() => {});
+    },
+    available: !!AC
+  };
+})();
+
+function paintMusicButton(){
+  const b = $("musicBtn");
+  b.textContent = !Sound.available ? "🔇 No music" : Sound.on ? "🎵 Music: ON" : "🔇 Music: OFF";
+  b.setAttribute("aria-pressed", String(Sound.available && Sound.on));
+}
+document.addEventListener("click", e => { if (!e.target.closest("#musicBtn")) Sound.start(); });
+document.addEventListener("keydown", () => Sound.start());
+document.addEventListener("visibilitychange", () => Sound.pause(document.hidden));
+$("musicBtn").addEventListener("click", () => { Sound.toggle(); paintMusicButton(); });
+$("volBtn").addEventListener("click", () => {
+  const box = $("volBox");
+  box.hidden = !box.hidden;
+  $("volBtn").setAttribute("aria-expanded", String(!box.hidden));
+});
+document.addEventListener("click", e => {
+  if (!e.target.closest("#volBox, #volBtn")){ $("volBox").hidden = true; $("volBtn").setAttribute("aria-expanded", "false"); }
+});
+$("volume").addEventListener("input", e => Sound.setVolume(e.target.value / 100));
+paintMusicButton();
+
+/* ============ EFFECTS ============ */
+function burst(x, y, count, spread){
+  if (calm) return;
+  const icons = ["💖","💗","✨","🌸","💕"];
+  for (let i = 0; i < count; i++){
+    const b = el("span", "bit", document.body, icons[i % icons.length]);
+    const angle = rand(0, Math.PI * 2), dist = rand(spread * 0.3, spread);
+    b.style.cssText = `left:${x - 10}px;top:${y - 10}px;font-size:${rand(14,28)}px;--x:${Math.cos(angle)*dist}px;` +
+      `--y:${Math.sin(angle)*dist}px;--r:${rand(-90,90)}deg;--t:${rand(0.8,1.6)}s`;
+    setTimeout(() => b.remove(), 1700);
+  }
+}
+function celebrate(){
+  const w = window.innerWidth, h = window.innerHeight;
+  burst(w * 0.5, h * 0.4, 26, 230);
+  setTimeout(() => burst(w * 0.2, h * 0.6, 14, 150), 300);
+  setTimeout(() => burst(w * 0.8, h * 0.6, 14, 150), 600);
+  Sound.chime([72, 76, 79, 84, 88]);
+}
+
+/* ============ SURPRISE MESSAGES ============ */
+const surprises = [
+  "Psst... you look lovely today 🌷",
+  "Little reminder: you matter, Nivvy 💗",
+  "A tiny hug is coming your way 🤗",
+  "Someone is smiling while thinking of you ✨",
+  "Nivvy, this world likes having you in it 🌸"
+];
+let surpriseIndex = 0, toastTimer = null;
+function toast(text){
+  const t = $("toast");
+  t.textContent = text;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+}
+setInterval(() => {
+  /* Stay quiet while she is reading the letter or the tab is hidden */
+  if (document.hidden || current === 5 || !$("loader").classList.contains("gone")) return;
+  toast(surprises[surpriseIndex++ % surprises.length]);
+}, 22000);
+
+/* ============ STAGE NAVIGATION ============ */
+let current = 1, moving = false;
+function paintProgress(){
+  [...$("dots").children].forEach((d, i) => d.className = i + 1 < current ? "done" : i + 1 === current ? "now" : "");
+  $("stageLabel").textContent = `Stage ${current} of 5`;
+}
+function goTo(n){
+  if (moving || n === current) return;
+  moving = true;
+  const from = $("s" + current), to = $("s" + n);
+  from.classList.add("leaving");
+  setTimeout(() => {
+    from.classList.remove("active", "leaving");
+    to.classList.add("active");
+    current = n;
+    paintProgress();
+    window.scrollTo(0, 0);
+    to.querySelector("h1, h2").focus({preventScroll: true});
+    moving = false;
+  }, calm ? 0 : 350);
+}
+
+/* ============ STAGE 1 ============ */
+$("envelope").addEventListener("click", function(){
+  if (this.classList.contains("open")) return;
+  this.classList.add("open");
+  $("envHint").hidden = true;
+  Sound.chime([72, 79, 84]);
+  later(() => reveal($("intro")), 900);
+});
+$("enterBtn").addEventListener("click", () => goTo(2));
+
+/* ============ STAGE 2 ============ */
+const heartMessages = [
+  "Your smile can make an ordinary day special.",
+  "You are someone I genuinely appreciate.",
+  "Your presence makes things feel brighter.",
+  "You are special in ways words cannot explain.",
+  "And the biggest heart belongs to you. ❤️"
+];
+/* [left %, top %] positions; the last one is the big heart in the middle */
+const heartSpots = [[20,22], [80,20], [18,76], [82,78], [50,50]];
+let collected = 0;
+
+function buildHearts(){
+  collected = 0;
+  const field = $("field");
+  field.innerHTML = "";
+  heartSpots.forEach(([x, y], i) => {
+    const big = i === 4;
+    const h = el("button", "heart" + (big ? " big asleep" : ""), field);
+    h.type = "button";
+    h.innerHTML = HEART_SVG;
+    h.style.cssText = `left:${x}%;top:${y}%;animation-delay:${-i * 0.55}s`;
+    h.setAttribute("aria-label", big ? "The biggest heart" : "Little heart " + (i + 1));
+    h.addEventListener("click", () => collect(h, big));
+  });
+  $("counter").textContent = "Hearts: 0 / 5";
+  $("heartMsg").textContent = "Tap a heart, Nivvy. Save the biggest one for last.";
+  $("heartDone").hidden = true;
+}
+
+function collect(h, big){
+  if (h.classList.contains("got")) return;
+  if (big && collected < 4){ toast("The biggest heart is shy. Collect the little ones first 🙈"); return; }
+  const box = h.getBoundingClientRect();
+  burst(box.left + box.width / 2, box.top + box.height / 2, 10, 90);
+  h.classList.add("got");
+  h.disabled = true;
+  Sound.chime([76 + collected * 2, 83 + collected * 2]);
+  const msg = $("heartMsg");
+  msg.textContent = heartMessages[collected];
+  msg.classList.remove("pop"); void msg.offsetWidth; msg.classList.add("pop");
+  collected++;
+  $("counter").textContent = `Hearts: ${collected} / 5`;
+  if (collected === 4) $("field").querySelector(".big").classList.remove("asleep");
+  if (collected === 5){
+    later(() => { $("field").hidden = true; celebrate(); reveal($("heartDone")); }, 700);
+  }
+}
+$("toQuestion").addEventListener("click", () => { if (collected === 5) goTo(3); });
+
+/* ============ STAGE 3 ============ */
+const answers = [
+  "Just a little? I think you deserve to know much more! ❤️",
+  "Well, that's why I made this little surprise for you.",
+  "Exactly! You are incredibly special to me. 💗"
+];
+let answered = false;
+document.querySelectorAll(".option").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll(".option").forEach(o => o.setAttribute("aria-pressed", String(o === btn)));
+  const r = $("reply");
+  r.textContent = answers[btn.dataset.i];
+  r.classList.remove("pop"); void r.offsetWidth; r.classList.add("pop");
+  reveal(r);
+  const box = btn.getBoundingClientRect();
+  burst(box.left + box.width / 2, box.top + box.height / 2, 12, 120);
+  Sound.chime([74, 78, 81]);
+  if (!answered){ answered = true; later(() => reveal($("after")), 1100); }
+}));
+$("toMemories").addEventListener("click", () => { if (answered) goTo(4); });
+
+/* ============ STAGE 4 ============ */
+const memories = [
+  {front:"🌸", back:"The little things about you matter to me.", bg:"#ffd3e1", tilt:"-2deg", deco:"✿✿✿"},
+  {front:"⭐", back:"Your happiness means a lot to me.",         bg:"#e4d7fb", tilt:"2deg",  deco:"★★★"},
+  {front:"💬", back:"I appreciate every conversation we share.", bg:"#ffe1cc", tilt:"1.5deg",deco:"♥♥♥"},
+  {front:"🌙", back:"You make ordinary moments feel special.",   bg:"#d9e8ff", tilt:"-1.5deg",deco:"✦✦✦"},
+  {front:"💖", back:"I'm grateful to have you in my life.",      bg:"#f6d5cf", tilt:"0deg",  deco:"❀♥❀"}
+];
+let opened = 0;
+
+function buildCards(){
+  opened = 0;
+  const wrap = $("cards");
+  wrap.innerHTML = "";
+  memories.forEach((m, i) => {
+    const c = el("button", "card", wrap);
+    c.type = "button";
+    c.style.cssText = `--tilt:${m.tilt};--bg:${m.bg}`;
+    c.setAttribute("aria-label", `Open memory ${i + 1}`);
+    c.innerHTML =
+      `<span class="card-in">
+         <span class="face front"><span class="icon">${m.front}</span><small>Memory ${i + 1} · tap me</small></span>
+         <span class="face back"><span class="deco">${m.deco}</span><span>${m.back}</span></span>
+       </span>`;
+    c.addEventListener("click", () => {
+      if (c.classList.contains("flipped")) return;
+      c.classList.add("flipped");
+      c.setAttribute("aria-label", m.back);
+      opened++;
+      $("cardCounter").textContent = `Opened: ${opened} / 5`;
+      Sound.chime([79 + i, 86 + i]);
+      const box = c.getBoundingClientRect();
+      burst(box.left + box.width / 2, box.top + box.height / 2, 8, 100);
+      if (opened === 5) later(() => { celebrate(); reveal($("cardsDone")); }, 1200);
+    });
+  });
+  $("cardCounter").textContent = "Opened: 0 / 5";
+  $("cardsDone").hidden = true;
+}
+$("toLetter").addEventListener("click", () => { if (opened === 5) goTo(5); });
+
+/* ============ STAGE 5 ============ */
+$("bigEnvelope").addEventListener("click", function(){
+  if (this.classList.contains("open")) return;
+  this.classList.add("open");
+  Sound.chime([67, 72, 76, 79, 84]);
+  later(() => {
+    $("sealed").hidden = true;
+    const paragraphs = $("letter").querySelectorAll("p");
+    paragraphs.forEach((p, i) => p.style.animationDelay = (0.7 + i * 0.6) + "s");
+    $("letterWrap").hidden = false;
+    addOrbitHearts();
+    window.scrollTo(0, 0);
+    $("letter").querySelector("h2").focus({preventScroll: true});
+    celebrate();
+  }, 1400);
+});
+
+/* Little hearts that hover around the edges of the letter */
+function addOrbitHearts(){
+  document.querySelectorAll(".orbit").forEach(o => o.remove());
+  [["-12px","4%"], ["calc(100% - 14px)","10%"], ["-10px","38%"], ["calc(100% - 12px)","52%"],
+   ["-12px","70%"], ["calc(100% - 14px)","82%"], ["45%","-20px"]].forEach(([left, top], i) => {
+    const o = el("span", "orbit", $("letterWrap"), i % 2 ? "💕" : "💗");
+    o.setAttribute("aria-hidden", "true");
+    o.style.cssText = `left:${left};top:${top};animation-delay:${-i * 0.4}s`;
+  });
+}
+
+/* ============ REPLAY ============ */
+function resetGame(){
+  clearLater();
+  $("envelope").classList.remove("open");
+  $("envHint").hidden = false;
+  $("intro").hidden = true;
+  $("field").hidden = false;
+  buildHearts();
+  answered = false;
+  $("reply").hidden = true;
+  $("after").hidden = true;
+  document.querySelectorAll(".option").forEach(o => o.setAttribute("aria-pressed", "false"));
+  buildCards();
+  $("bigEnvelope").classList.remove("open");
+  $("sealed").hidden = false;
+  $("letterWrap").hidden = true;
+}
+$("replayBtn").addEventListener("click", () => {
+  goTo(1);
+  setTimeout(resetGame, 360);
+});
+
+/* ============ START ============ */
+buildHearts();
+buildCards();
+paintProgress();
+/* Opening animation: small hearts fly in and form one big heart */
+(function buildIntro(){
+  const box = $("introHeart"), count = 36;
+  const size = Math.min(window.innerWidth * 0.82, window.innerHeight * 0.45, 340) / 34;
+  const icons = ["💗","💖","✨","💕","🌸","💗"];
+  for (let i = 0; i < count; i++){
+    const t = i / count * Math.PI * 2;
+    const x = 16 * Math.pow(Math.sin(t), 3);
+    const y = -(13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t));
+    const a = rand(0, Math.PI * 2), far = Math.max(window.innerWidth, window.innerHeight) * 0.8;
+    const s = el("span", "", box, icons[i % icons.length]);
+    s.style.cssText = `--x:${x*size}px;--y:${(y - 2)*size}px;--fx:${Math.cos(a)*far}px;--fy:${Math.sin(a)*far}px;` +
+      `--d:${0.2 + i * 0.03}s;--s:${rand(16,22)}px`;
+  }
+})();
+$("loader").addEventListener("click", () => {
+  $("loader").classList.add("gone");
+  Sound.start();
+  celebrate();
+});
+</script>
+</body>
+</html>
